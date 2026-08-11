@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Pacific Pickleball Hub Calendar</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    min-height:100vh;
+    background:
+    linear-gradient(
+        135deg,
+        #02152f 0%,
+        #063a7a 45%,
+        #0b69d1 100%
+    );
+    padding:20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.header{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:25px;
+    padding:25px;
+    margin-bottom:20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:15px;
+}
+
+.logo{
+    color:white;
+}
+
+.logo h1{
+    font-size:32px;
+    font-weight:800;
+}
+
+.logo p{
+    color:#cde7ff;
+}
+
+.today-card{
+    background:rgba(255,255,255,.08);
+    padding:15px 25px;
+    border-radius:18px;
+    color:white;
+    text-align:center;
+}
+
+.calendar-card{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:30px;
+    padding:25px;
+}
+
+.calendar-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.month-title{
+    color:white;
+    font-size:30px;
+    font-weight:800;
+}
+
+.nav-btn{
+    width:55px;
+    height:55px;
+    border:none;
+    border-radius:16px;
+    cursor:pointer;
+    font-size:20px;
+    color:white;
+    background:
+    linear-gradient(
+        135deg,
+        #38bdf8,
+        #0b69d1
+    );
+    transition:.3s;
+}
+
+.nav-btn:hover{
+    transform:translateY(-3px);
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+
+.weekdays{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    margin-bottom:15px;
+}
+
+.weekdays div{
+    text-align:center;
+    color:#d9ecff;
+    font-weight:700;
+    padding:12px;
+}
+
+.calendar-grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    gap:12px;
+}
+
+.day{
+    min-height:120px;
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(255,255,255,.10);
+    border-radius:18px;
+    padding:10px;
+    cursor:pointer;
+    transition:.3s;
+    position:relative;
+}
+
+.day:hover{
+    transform:translateY(-4px);
+    background:rgba(255,255,255,.12);
+}
+
+.day-number{
+    color:white;
+    font-weight:700;
+    font-size:18px;
+}
+.reservation-indicator{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#ef4444;
+    position:absolute;
+    top:10px;
+    right:10px;
+    box-shadow:0 0 10px rgba(239,68,68,.8);
+}
+
+.pending-indicator{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#f59e0b;
+    position:absolute;
+    top:10px;
+    right:28px;
+    box-shadow:0 0 10px rgba(245,158,11,.8);
+}
+
+.openplay-indicator{
+    width:10px;
+    height:10px;
+    border-radius:50%;
+    background:#a855f7;
+    position:absolute;
+    top:10px;
+    right:46px;
+    box-shadow:0 0 10px rgba(168,85,247,.8);
+}
+.reservation-dot{
+    background:#ef4444;
+}
+
+.today{
+    border:2px solid #fbbf24;
+    box-shadow:0 0 18px rgba(251,191,36,.45);
+}
+
+.event{
+    margin-top:8px;
+    background:#38bdf8;
+    color:white;
+    border-radius:10px;
+    padding:4px 8px;
+    font-size:11px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+}
+
+.empty{
+    visibility:hidden;
+}
+
+.legend{
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+    margin-top:20px;
+}
+
+.legend-item{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    color:white;
+}
+
+.legend-dot{
+    width:14px;
+    height:14px;
+    border-radius:50%;
+}
+
+.booking{
+    background:#38bdf8;
+}
+
+.events{
+    background:#22c55e;
+}
+
+.important{
+    background:#fbbf24;
+}
+
+.modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.7);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+    overflow-y:auto;
+}
+
+.modal-content{
+    width:95%;
+    max-width:1400px;
+    max-height:90vh;
+    overflow-y:auto;
+
+    background:
+    linear-gradient(
+        135deg,
+        #02152f,
+        #063a7a,
+        #0b69d1
+    );
+
+    border-radius:30px;
+    padding:25px;
+    border:1px solid rgba(255,255,255,.15);
+    color:white;
+}
+
+.modal-content::-webkit-scrollbar{
+    width:8px;
+}
+
+.modal-content::-webkit-scrollbar-thumb{
+    background:#38bdf8;
+    border-radius:10px;
+}
+#selectedDateTitle{
+    color:white;
+    text-align:center;
+    font-size:28px;
+    font-weight:800;
+    margin-bottom:20px;
+}
+
+.court-schedule{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-bottom:20px;
+}
+
+.court-card{
+    background:rgba(255,255,255,.08);
+    backdrop-filter:blur(12px);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:20px;
+    padding:15px;
+}
+
+.court-card h3{
+    color:#38bdf8;
+    text-align:center;
+    margin-bottom:15px;
+    font-size:22px;
+    font-weight:700;
+}
+
+.slot{
+    padding:10px 12px;
+    border-radius:12px;
+    margin-bottom:8px;
+    font-size:13px;
+    font-weight:600;
+    text-align:center;
+    transition:.25s;
+}
+
+.slot:hover{
+    transform:translateY(-2px);
+}
+
+.available{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.15);
+    backdrop-filter:blur(10px);
+    -webkit-backdrop-filter:blur(10px);
+    color:#dbeafe;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.08),
+        0 4px 10px rgba(0,0,0,.15);
+}
+
+.pending{
+    background:linear-gradient(
+        135deg,
+        #d97706,
+        #f59e0b
+    );
+}
+
+.booked{
+    background:linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+    );
+}
+.openplay{
+
+background:
+linear-gradient(
+135deg,
+#7c3aed,
+#a855f7
+);
+
+color:white;
+
+}
+
+
+
+@media(max-width:1100px){
+
+    .court-schedule{
+        grid-template-columns:1fr;
+    }
+
+    .modal-content{
+        max-width:700px;
+    }
+}
+.court-selector{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+    margin-top:20px;
+}
+
+.court-btn{
+    border:none;
+    border-radius:18px;
+    padding:25px;
+    font-size:20px;
+    font-weight:700;
+    cursor:pointer;
+    color:white;
+    transition:.3s;
+    background:linear-gradient(
+        135deg,
+        #38bdf8,
+        #0b69d1
+    );
+}
+
+.court-btn:hover{
+    transform:translateY(-4px);
+}
+
+.court-btn.booked-court{
+    background:linear-gradient(
+        135deg,
+        #dc2626,
+        #ef4444
+    );
+    box-shadow:0 0 20px rgba(239,68,68,.4);
+}
+
+#courtScheduleContainer{
+    margin-top:25px;
+}
+.booking-detail-card{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.12);
+    border-radius:18px;
+    padding:20px;
+    line-height:2;
+    font-size:15px;
+}
+
+.booking-detail-card b{
+    color:#38bdf8;
+}
+
+.booking-modal-content{
+    max-width:700px;
+    width:95%;
+    padding:35px;
+}
+
+.booking-detail-card{
+    background:rgba(255,255,255,.08);
+    border:1px solid rgba(255,255,255,.15);
+    border-radius:24px;
+    padding:30px;
+    line-height:2.5;
+    font-size:22px;
+    text-align:center;
+}
+
+.booking-detail-card b{
+    color:#38bdf8;
+    font-size:24px;
+}
+
+.booking-modal-content h2{
+    font-size:32px;
+    font-weight:800;
+    margin-bottom:25px;
+}
+
+
+.loader{
+    width:70px;
+    height:70px;
+    border:7px solid rgba(255,255,255,.2);
+    border-top:7px solid #a855f7;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+
+@keyframes spin{
+    from{
+        transform:rotate(0deg);
+    }
+    to{
+        transform:rotate(360deg);
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+    <div class="header">
+
+        <div class="logo">
+            <h1>🏓 Pacific Pickleball Hub</h1>
+            <p>Calendar & Event Management System</p>
+        </div>
+
+        <div class="today-card">
+            <div id="todayDate"></div>
+        </div>
+
+    </div>
+
+    <div class="calendar-card">
+
+        <div class="calendar-header">
+
+            <button class="nav-btn" onclick="changeMonth(-1)">❮</button>
+
+            <div class="month-title" id="monthYear"></div>
+
+            <button class="nav-btn" onclick="changeMonth(1)">❯</button>
+
+        </div>
+
+        <div class="weekdays">
+            <div>SUN</div>
+            <div>MON</div>
+            <div>TUE</div>
+            <div>WED</div>
+            <div>THU</div>
+            <div>FRI</div>
+            <div>SAT</div>
+        </div>
+
+        <div id="calendarGrid" class="calendar-grid"></div>
+
+<div class="legend">
+
+    <div class="legend-item">
+        <div class="legend-dot reservation-dot"></div>
+        Booked
+    </div>
+
+    <div class="legend-item">
+        <div class="legend-dot" style="background:#f59e0b;"></div>
+        Pending
+    </div>
+
+    <div class="legend-item">
+        <div class="legend-dot" style="background:#a855f7;"></div>
+        Open Play
+    </div>
+
+</div>
+        </div>
+
+    </div>
+
+</div>
+
+<div class="modal" id="eventModal">
+
+    <div class="modal-content">
+
+<h2 id="selectedDateTitle">Court Schedule</h2>
+
+<div id="courtSelector" class="court-selector"></div>
+
+<div id="courtScheduleContainer" style="display:none;">
+    <div class="court-card">
+        <h3 id="courtTitle"></h3>
+        <div id="selectedCourtSlots"></div>
+    </div>
+</div>
+
+
+<div class="modal" id="bookingModal">
+
+    <div class="modal-content booking-modal-content">
+
+        <h2 style="text-align:center;margin-bottom:20px;">
+            Reservation Details
+        </h2>
+
+        <div id="bookingDetails"></div>
+
+    </div>
+<div id="loadingScreen" style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.75);
+backdrop-filter:blur(5px);
+justify-content:center;
+align-items:center;
+z-index:99999;
+">
+
+    <div style="text-align:center;color:white;">
+
+        <div class="loader"></div>
+
+        <h2 style="margin-top:20px;">
+            Changing to OPEN PLAY...
+        </h2>
+
+    </div>
+
+</div>
+</div>
+
+</div>
+
+<script>
+const timeSlots = [
+"7-8AM",
+"8-9AM",
+"9-10AM",
+"10-11AM",
+"11-12PM",
+"12-1PM",
+"1-2PM",
+"2-3PM",
+"3-4PM",
+"4-5PM",
+"5-6PM",
+"6-7PM",
+"7-8PM",
+"8-9PM",
+"9-10PM",
+"10-11PM",
+"11-12AM"
+];
+
+function showCourtSchedule(dateKey){
+
+    document.getElementById(
+        "selectedDateTitle"
+    ).textContent =
+    "Select Court - " + dateKey;
+
+    document.getElementById(
+        "courtScheduleContainer"
+    ).style.display="none";
+
+    const selector =
+    document.getElementById(
+        "courtSelector"
+    );
+
+    selector.innerHTML="";
+
+["Court 3","Court 2","Court 1"]
+.forEach(court=>{
+
+    const btn =
+    document.createElement("button");
+
+        btn.className =
+        courtHasBooking(dateKey,court)
+        ? "court-btn booked-court"
+        : "court-btn";
+
+        btn.innerHTML =
+        courtHasBooking(dateKey,court)
+        ? `🔴 ${court}`
+        : `🏓 ${court}`;
+
+        btn.onclick=()=>{
+
+            document.getElementById(
+                "courtTitle"
+            ).textContent =
+            court + " Schedule";
+
+            renderCourt(
+                "selectedCourtSlots",
+                court,
+                dateKey
+            );
+
+            document.getElementById(
+                "courtScheduleContainer"
+            ).style.display="block";
+
+        };
+
+        selector.appendChild(btn);
+
+    });
+
+    eventModal.style.display="flex";
+
+}
+function renderCourt(
+    containerId,
+    court,
+    dateKey
+){
+
+    const container =
+    document.getElementById(containerId);
+
+    container.innerHTML="";
+
+    timeSlots.forEach(slot=>{
+
+const booking = reservations.find(r => {
+
+    return (
+        normalizeDate(r.date) === normalizeDate(dateKey) &&
+        normalizeCourt(r.court) === normalizeCourt(court) &&
+        (
+            normalizeSlot(r.slot) === normalizeSlot(slot) ||
+            formatSlotDisplay(normalizeSlot(r.slot)) === normalizeSlot(slot)
+        )
+    );
+
+});
+
+        const div =
+        document.createElement("div");
+
+if(!booking){
+
+div.className="slot available";
+
+div.textContent=
+slot+" - Available";
+
+div.style.cursor="pointer";
+
+div.onclick=()=>{
+
+showOpenPlayModal(
+
+dateKey,
+court,
+slot
+
+);
+
+};
+
+}
+
+else if(
+booking.status.toLowerCase() === "booked"
+){
+
+div.className="slot booked";
+
+div.textContent=
+slot+" - BOOKED";
+
+div.style.cursor="pointer";
+
+div.onclick=()=>{
+
+showBookedOptions(
+booking
+);
+
+};
+
+}
+
+else if(
+booking.status.toLowerCase() === "pending"
+){
+
+div.className="slot pending";
+
+div.textContent=
+slot+" - PENDING";
+
+div.style.cursor="pointer";
+
+div.onclick=()=>{
+
+showBookedOptions(
+booking
+);
+
+};
+
+}
+
+
+// ADD THIS
+else if(
+booking.status.toLowerCase() === "open play"
+){
+
+div.className="slot openplay";
+
+div.textContent=
+slot+" - OPEN PLAY";
+
+div.style.cursor="pointer";
+
+div.onclick=()=>{
+
+showOpenPlayDetails(
+    booking
+);
+
+};
+
+}
+
+
+// KEEP THIS
+else{
+
+div.className="slot available";
+
+div.textContent=
+slot+" - Available";
+
+}
+
+        container.appendChild(div);
+
+    });
+
+}
+const calendarGrid =
+document.getElementById("calendarGrid");
+
+const monthYear =
+document.getElementById("monthYear");
+
+const eventModal =
+document.getElementById("eventModal");
+
+
+
+let currentDate = new Date();
+
+let selectedDate = "";
+
+const API =
+"https://script.google.com/macros/s/AKfycbwdkHXF56N3cSQ7fDdqe72QfGU24VZLVEYAblpT7DsxjtfKpWCJg9xEk9mJomEA8zPx/exec";
+
+let reservations = [];
+
+document.getElementById(
+"todayDate"
+).innerHTML =
+new Date().toLocaleDateString(
+"en-US",
+{
+weekday:"long",
+year:"numeric",
+month:"long",
+day:"numeric"
+}
+);
+
+function hasReservation(dateKey){
+
+    return reservations.some(r =>
+
+        String(r.date).trim() === String(dateKey).trim() &&
+        (
+            String(r.status).toLowerCase() === "booked" ||
+            String(r.status).toLowerCase() === "pending"
+        )
+
+    );
+
+}
+
+function courtHasBooking(dateKey,court){
+
+    return reservations.some(r => {
+
+        return (
+            String(r.date).trim() === String(dateKey).trim() &&
+            String(r.court).trim().toLowerCase() === court.toLowerCase() &&
+            (
+                String(r.status).trim().toLowerCase() === "booked" ||
+                String(r.status).trim().toLowerCase() === "pending"
+            )
+        );
+
+    });
+
+}
+
+function showBookingDetails(booking){
+
+    const modal =
+    document.getElementById("bookingModal");
+
+    const contactNumber =
+        booking.reference || "N/A";
+
+    const customerName =
+        booking.name || "N/A";
+
+    document.getElementById(
+        "bookingDetails"
+    ).innerHTML = `
+
+        <div class="booking-detail-card">
+
+            <div>
+                <b>Name:</b>
+                ${customerName}
+            </div>
+
+            <div>
+                <b>Contact Number:</b>
+                ${contactNumber}
+            </div>
+
+        </div>
+
+    `;
+
+    modal.style.display = "flex";
+}
+
+function normalizeDate(date) {
+    return String(date || "").trim();
+}
+
+function normalizeCourt(court) {
+    return String(court || "").trim().toUpperCase();
+}
+
+function normalizeSlot(slot) {
+    return String(slot || "")
+        .toUpperCase()
+        .replace(/\s+/g, "")
+        .trim();
+}
+
+function formatSlotDisplay(slot){
+
+    const map = {
+        "7AM":"7-8AM",
+        "8AM":"8-9AM",
+        "9AM":"9-10AM",
+        "10AM":"10-11AM",
+        "11AM":"11-12PM",
+        "12PM":"12-1PM",
+        "1PM":"1-2PM",
+        "2PM":"2-3PM",
+        "3PM":"3-4PM",
+        "4PM":"4-5PM",
+        "5PM":"5-6PM",
+        "6PM":"6-7PM",
+        "7PM":"7-8PM",
+        "8PM":"8-9PM",
+        "9PM":"9-10PM",
+        "10PM":"10-11PM",
+        "11PM":"11-12AM"
+    };
+
+    return map[slot] || slot;
+}
+async function loadReservations(){
+
+    try{
+
+        const res = await fetch(
+            API + "?t=" + Date.now()
+        );
+
+        reservations = await res.json();
+
+        console.log("Loaded reservations:", reservations);
+
+        renderCalendar();
+
+    }catch(err){
+
+        console.error("API Error:", err);
+
+    }
+
+}
+function showBookedOptions(booking){
+
+const modal =
+document.getElementById(
+"bookingModal"
+);
+
+document.getElementById(
+"bookingDetails"
+).innerHTML = `
+
+<div class="booking-detail-card">
+
+<div>
+<b>Name :</b>
+${booking.name || "N/A"}
+</div>
+
+<div>
+<b>Contact Number :</b>
+${booking.reference || "N/A"}
+</div>
+
+<div>
+<b>Court :</b>
+${booking.court}
+</div>
+
+<div>
+<b>Slot :</b>
+${booking.slot}
+</div>
+
+<br>
+
+<button
+onclick="
+changeToOpenPlay(
+'${booking.date}',
+'${booking.court}',
+'${booking.slot}',
+'${booking.id || ""}'
+)
+"
+
+style="
+padding:18px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+font-size:20px;
+font-weight:800;
+background:#9333ea;
+color:white;
+">
+
+CHANGE TO OPEN PLAY
+
+</button>
+
+</div>
+
+`;
+
+modal.style.display="flex";
+
+}
+function renderCalendar(){
+
+    calendarGrid.innerHTML="";
+
+    const year =
+    currentDate.getFullYear();
+
+    const month =
+    currentDate.getMonth();
+
+    monthYear.textContent =
+    currentDate.toLocaleDateString(
+    "en-US",
+    {
+        month:"long",
+        year:"numeric"
+    });
+
+    const firstDay =
+    new Date(year,month,1).getDay();
+
+    const daysInMonth =
+    new Date(year,month+1,0).getDate();
+
+    for(let i=0;i<firstDay;i++){
+
+        const empty =
+        document.createElement("div");
+
+        empty.className =
+        "day empty";
+
+        calendarGrid.appendChild(empty);
+    }
+
+    const today =
+    new Date();
+
+    for(let day=1;
+        day<=daysInMonth;
+        day++){
+
+        const dateKey =
+`${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+
+        const cell =
+        document.createElement("div");
+
+        cell.className="day";
+
+        if(
+        day===today.getDate() &&
+        month===today.getMonth() &&
+        year===today.getFullYear()
+        ){
+            cell.classList.add("today");
+        }
+
+let reservationDot = "";
+
+let hasBooked =
+reservations.some(r =>
+    String(r.date).trim() === dateKey &&
+    String(r.status).toLowerCase() === "booked"
+);
+
+let hasPending =
+reservations.some(r =>
+    String(r.date).trim() === dateKey &&
+    String(r.status).toLowerCase() === "pending"
+);
+
+let hasOpenPlay =
+reservations.some(r =>
+    String(r.date).trim() === dateKey &&
+    String(r.status).toLowerCase() === "open play"
+);
+
+
+if(hasBooked){
+
+    reservationDot +=
+    `<div class="reservation-indicator" title="Booked"></div>`;
+
+}
+
+if(hasPending){
+
+    reservationDot +=
+    `<div class="pending-indicator" title="Pending"></div>`;
+
+}
+
+if(hasOpenPlay){
+
+    reservationDot +=
+    `<div class="openplay-indicator" title="Open Play"></div>`;
+
+}
+
+cell.innerHTML=`
+    <div class="day-number">
+        ${day}
+    </div>
+
+    ${reservationDot}
+`;
+
+cell.onclick=()=>{
+    selectedDate=dateKey;
+    showCourtSchedule(dateKey);
+};
+
+        calendarGrid.appendChild(cell);
+    }
+}
+
+function changeMonth(step){
+
+    currentDate.setMonth(
+    currentDate.getMonth()+step);
+
+    renderCalendar();
+}
+
+function saveEvent(){
+
+    const value =
+    eventInput.value.trim();
+
+    if(!value) return;
+
+    if(!events[selectedDate]){
+        events[selectedDate]=[];
+    }
+
+    events[selectedDate]
+    .push(value);
+
+    localStorage.setItem(
+    "calendarEvents",
+    JSON.stringify(events)
+    );
+
+    eventInput.value="";
+
+    closeModal();
+
+    renderCalendar();
+}
+
+function closeModal() {
+    eventModal.style.display = "none";
+}
+
+window.onclick=(e)=>{
+
+    if(e.target===eventModal){
+        closeModal();
+    }
+
+    if(
+        e.target ===
+        document.getElementById("bookingModal")
+    ){
+        document.getElementById(
+            "bookingModal"
+        ).style.display = "none";
+    }
+
+};
+function showOpenPlayModal(
+
+date,
+court,
+slot,
+id=""
+
+){
+
+const modal=
+
+document.getElementById(
+"bookingModal"
+);
+
+
+document.getElementById(
+"bookingDetails"
+).innerHTML=`
+
+<div class="booking-detail-card">
+
+<div>
+
+<b>Date :</b>
+
+${date}
+
+</div>
+
+<div>
+
+<b>Court :</b>
+
+${court}
+
+</div>
+
+
+<div>
+
+<b>Slot :</b>
+
+${slot}
+
+</div>
+
+
+<br>
+
+
+<button
+
+onclick="
+
+makeOpenPlay(
+
+'${date}',
+'${court}',
+'${slot}',
+'${id}'
+
+)
+
+"
+
+style="
+
+padding:18px;
+border:none;
+border-radius:20px;
+cursor:pointer;
+font-size:20px;
+font-weight:800;
+background:#9333ea;
+color:white;
+
+"
+
+>
+
+OPEN PLAY
+
+</button>
+
+
+</div>
+
+`;
+
+
+document.getElementById(
+"bookingModal"
+).style.display="flex";
+
+
+}
+
+async function makeOpenPlay(
+    date,
+    court,
+    slot,
+    id
+){
+
+    document.getElementById("loadingScreen").style.display = "flex";
+
+    try{
+
+        const response = await fetch(API,{
+            method:"POST",
+            body:JSON.stringify({
+                action:"openplay",
+                date: date,
+                court: court,
+                slot: slot,
+                id: id
+            })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("loadingScreen").style.display = "none";
+
+        if(data.success){
+
+            alert("OPEN PLAY saved.");
+
+            document.getElementById("bookingModal").style.display = "none";
+
+            await loadReservations();
+
+        }else{
+
+            alert(data.message || "Failed to save OPEN PLAY.");
+
+        }
+
+    }catch(err){
+
+        document.getElementById("loadingScreen").style.display = "none";
+
+        console.error(err);
+
+        alert("Server error.");
+
+    }
+
+}
+async function changeToOpenPlay(
+    date,
+    court,
+    slot,
+    id
+){
+
+    const booking = reservations.find(r =>
+        String(r.id) === String(id)
+    );
+
+    const customerName = booking ? booking.name : "N/A";
+    const price = booking ? booking.price : "0";
+
+    const message = `CHANGE THIS RESERVATION TO OPEN PLAY?
+
+👤 Name: ${customerName}
+
+💰 Price: ₱${price}
+
+📅 Date: ${date}
+
+🏟 Court: ${court}
+
+⏰ Time: ${slot}
+
+Press OK to continue.`;
+
+    if (!confirm(message)) {
+        return;
+    }
+
+    // SHOW LOADING
+    document.getElementById("loadingScreen").style.display = "flex";
+
+    try{
+
+        const response = await fetch(API,{
+            method:"POST",
+            body:JSON.stringify({
+                action:"openplay",
+                date,
+                court,
+                slot,
+                id
+            })
+        });
+
+        const data = await response.json();
+
+        document.getElementById("loadingScreen").style.display = "none";
+
+        if(data.success){
+
+            alert("Successfully changed to OPEN PLAY.");
+
+            document.getElementById("bookingModal").style.display = "none";
+
+            await loadReservations();
+
+        }else{
+
+            alert("Failed to change reservation.");
+
+        }
+
+    }catch(err){
+
+        document.getElementById("loadingScreen").style.display = "none";
+
+        alert("Something went wrong.");
+
+        console.error(err);
+
+    }
+
+}
+function showOpenPlayDetails(booking){
+
+    const customerName =
+        booking.name || "N/A";
+
+    const contactNumber =
+        booking.reference || "N/A";
+
+    document.getElementById(
+        "bookingDetails"
+    ).innerHTML = `
+
+        <div class="booking-detail-card">
+
+            <div>
+                <b>Name :</b>
+                ${customerName}
+            </div>
+
+            <div>
+                <b>Contact Number :</b>
+                ${contactNumber}
+            </div>
+
+        </div>
+
+    `;
+
+    document.getElementById(
+        "bookingModal"
+    ).style.display = "flex";
+
+}
+loadReservations();
+</script>
+
+</body>
+</html>

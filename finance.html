@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<title>Pacific Pickleball Hub Finance</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+    margin:0;
+    font-family:Poppins,sans-serif;
+    background:linear-gradient(135deg,#02152f,#063a7a,#0b69d1);
+    color:white;
+    padding:20px;
+}
+
+.header{
+    text-align:center;
+    margin-bottom:25px;
+}
+
+.header h1{
+    margin:0;
+}
+
+.filters{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin-bottom:20px;
+}
+
+input,button{
+    padding:12px;
+    border:none;
+    border-radius:12px;
+    font-family:Poppins;
+}
+
+button{
+    background:#fbbf24;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:15px;
+}
+
+.card{
+    background:white;
+    color:#001b44;
+    border-radius:20px;
+    padding:20px;
+    text-align:center;
+}
+
+.amount{
+    font-size:32px;
+    font-weight:800;
+}
+
+.expense-section{
+    margin-top:30px;
+    background:white;
+    color:#001b44;
+    border-radius:20px;
+    padding:20px;
+}
+
+.expense-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+}
+
+.expense-row input{
+    flex:1;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:20px;
+}
+
+table th,
+table td{
+    border:1px solid #ddd;
+    padding:10px;
+}
+
+.export-buttons{
+    margin-top:25px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+.export-buttons button,
+.expense-section > button{
+    min-width:220px;
+    height:65px;
+    font-size:18px;
+    font-weight:800;
+    border-radius:16px;
+    cursor:pointer;
+    transition:.25s;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+.export-buttons button:hover,
+.expense-section > button:hover{
+    transform:translateY(-3px);
+}
+
+.expense-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:10px;
+    align-items:center;
+}
+
+.expense-row input{
+    flex:1;
+}
+
+.remove-btn{
+    background:#ef4444;
+    color:white;
+    padding:12px 15px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:700;
+}
+
+.loading-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+    z-index:9999;
+    backdrop-filter:blur(4px);
+}
+
+.loading-spinner{
+    width:70px;
+    height:70px;
+    border:6px solid rgba(255,255,255,.2);
+    border-top:6px solid #fbbf24;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+}
+
+.loading-text{
+    margin-top:15px;
+    font-size:18px;
+    font-weight:700;
+    color:white;
+}
+
+@keyframes spin{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+}
+
+.expense-section{
+    margin-top:30px;
+    background:white;
+    color:#001b44;
+    border-radius:24px;
+    padding:25px;
+    box-shadow:0 15px 40px rgba(0,0,0,.25);
+}
+
+.expense-section h2{
+    font-size:28px;
+    margin-bottom:20px;
+    font-weight:800;
+}
+
+#expenseList{
+    max-height:500px;
+    overflow-y:auto;
+    padding-right:5px;
+}
+
+.expense-row{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin-bottom:15px;
+    padding:15px;
+    background:#f8fbff;
+    border:2px solid #dbeafe;
+    border-radius:16px;
+    transition:.25s;
+}
+
+.expense-row:hover{
+    transform:translateY(-2px);
+    box-shadow:0 8px 20px rgba(11,105,209,.15);
+}
+
+.expense-row{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    margin-bottom:15px;
+    padding:15px;
+    background:#f8fbff;
+    border:3px solid #0b69d1;
+    border-radius:18px;
+    box-shadow:0 8px 20px rgba(11,105,209,.12);
+    width:100%;
+    box-sizing:border-box;
+}
+
+.expense-row input:first-child{
+    font-weight:900 !important;
+    font-size:20px;
+    color:#001b44;
+    border:3px solid #0b69d1;
+    background:#eef6ff;
+}
+.expense-row input:focus{
+    outline:none;
+    border-color:#0b69d1;
+    box-shadow:0 0 12px rgba(11,105,209,.25);
+}
+
+.expense-row input[type="number"]{
+    width:90px;
+    min-width:90px;
+    max-width:90px;
+    text-align:center;
+    font-size:20px;
+    font-weight:800;
+    border:3px solid #fbbf24;
+    background:#fffdf5;
+    color:#000;
+}
+
+.remove-btn{
+    background:#ef4444;
+    color:white;
+    border:none;
+    border-radius:14px;
+    width:55px;
+    height:55px;
+    font-size:20px;
+    font-weight:800;
+    cursor:pointer;
+    transition:.2s;
+}
+
+.remove-btn:hover{
+    transform:scale(1.08);
+}
+
+#expenseList::-webkit-scrollbar{
+    width:10px;
+}
+
+#expenseList::-webkit-scrollbar-thumb{
+    background:#0b69d1;
+    border-radius:20px;
+}
+
+.filters{
+    display:flex;
+    justify-content:center;
+    align-items:end;
+    gap:20px;
+    flex-wrap:wrap;
+    margin-bottom:25px;
+}
+
+.date-card{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+    background:rgba(255,255,255,.12);
+    padding:15px;
+    border-radius:18px;
+    backdrop-filter:blur(10px);
+    min-width:220px;
+    border:2px solid rgba(255,255,255,.15);
+    box-shadow:0 8px 20px rgba(0,0,0,.2);
+}
+
+.date-card label{
+    font-size:13px;
+    font-weight:800;
+    color:#fbbf24;
+    letter-spacing:1px;
+}
+
+.date-card input[type="date"]{
+    background:white;
+    color:#001b44;
+    font-size:16px;
+    font-weight:700;
+    border:3px solid transparent;
+    border-radius:12px;
+    padding:12px;
+    transition:.25s;
+}
+
+.date-card input[type="date"]:focus{
+    outline:none;
+    border-color:#fbbf24;
+    box-shadow:0 0 15px rgba(251,191,36,.4);
+}
+
+.generate-btn{
+    height:58px;
+    padding:0 25px;
+    background:linear-gradient(
+        135deg,
+        #fbbf24,
+        #f59e0b
+    );
+    color:#001b44;
+    font-size:16px;
+    font-weight:800;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    transition:.25s;
+    box-shadow:0 8px 20px rgba(251,191,36,.35);
+}
+
+.generate-btn:hover{
+    transform:translateY(-3px);
+}
+
+</style>
+</head>
+<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+<body>
+<div class="loading-overlay" id="loadingScreen">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">
+        Loading Revenue Data...
+    </div>
+</div>
+<div class="header">
+    <h1>💰 PACIFIC PICKLEBALL HUB</h1>
+    <h2>FINANCIAL DASHBOARD</h2>
+</div>
+
+<div class="filters">
+
+    <div class="date-card">
+        <label>📅 FROM DATE</label>
+        <input type="date" id="fromDate">
+    </div>
+
+    <div class="date-card">
+        <label>📅 TO DATE</label>
+        <input type="date" id="toDate">
+    </div>
+
+    <button class="generate-btn" onclick="loadFinance()">
+        📊 Generate Report
+    </button>
+
+</div>
+
+<div class="cards">
+
+    <div class="card">
+        <h3>💰 Revenue</h3>
+        <div class="amount" id="revenue">
+            ₱0
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>📉 Expenses</h3>
+        <div class="amount" id="expenses">
+            ₱0
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>🏆 Net Income</h3>
+        <div class="amount" id="netIncome">
+            ₱0
+        </div>
+    </div>
+
+</div>
+
+<div class="expense-section">
+
+<h2>Expenses</h2>
+
+<div id="expenseList">
+
+
+<div class="expense-row">
+    <input value="Water"
+           oninput="saveExpensesLocal()">
+
+    <input type="number"
+           placeholder="₱ Amount"
+           oninput="saveExpensesLocal(); calculateExpenses();">
+
+    <button class="remove-btn"
+            onclick="removeExpense(this)">✖</button>
+</div>
+
+<div class="expense-row">
+    <input value="Internet"
+           oninput="saveExpensesLocal()">
+
+    <input type="number"
+           placeholder="₱ Amount"
+           oninput="saveExpensesLocal(); calculateExpenses();">
+
+    <button class="remove-btn"
+            onclick="removeExpense(this)">✖</button>
+</div>
+
+<div class="expense-row">
+    <input value="Staff Salary"
+           oninput="saveExpensesLocal()">
+
+    <input type="number"
+           placeholder="₱ Amount"
+           oninput="saveExpensesLocal(); calculateExpenses();">
+
+    <button class="remove-btn"
+            onclick="removeExpense(this)">✖</button>
+</div>
+
+<div class="expense-row">
+    <input value="Other Expenses"
+           oninput="saveExpensesLocal()">
+
+    <input type="number"
+           placeholder="₱ Amount"
+           oninput="saveExpensesLocal(); calculateExpenses();">
+
+    <button class="remove-btn"
+            onclick="removeExpense(this)">✖</button>
+</div>
+
+</div>
+
+<div class="export-buttons">
+
+    <button onclick="addExpense()">
+        ➕ Add Expense
+    </button>
+
+    <button onclick="downloadExcel()">
+        📊 Excel
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+const API =
+"https://script.google.com/macros/s/AKfycbwdkHXF56N3cSQ7fDdqe72QfGU24VZLVEYAblpT7DsxjtfKpWCJg9xEk9mJomEA8zPx/exec";
+
+
+loadSavedExpenses();
+function showLoading(){
+    document.getElementById("loadingScreen").style.display = "flex";
+}
+
+function hideLoading(){
+    document.getElementById("loadingScreen").style.display = "none";
+}
+function loadSavedExpenses() {
+
+    const container = document.getElementById("expenseList");
+    const saved = JSON.parse(localStorage.getItem("expenses") || "[]");
+
+    // First time opening
+    if (saved.length === 0) {
+
+        const defaults = [
+            "Water",
+            "Internet",
+            "Staff Salary",
+            "Other Expenses"
+        ];
+
+        container.innerHTML = "";
+
+        defaults.forEach(name => {
+
+            const div = document.createElement("div");
+            div.className = "expense-row";
+
+            div.innerHTML = `
+                <input value="${name}"
+                       oninput="saveExpensesLocal()">
+
+                <input type="number"
+                       placeholder="₱ Amount"
+                       oninput="saveExpensesLocal(); calculateExpenses();">
+
+                <button class="remove-btn"
+                        onclick="removeExpense(this)">
+                    ✖
+                </button>
+            `;
+
+            container.appendChild(div);
+
+        });
+
+        saveExpensesLocal();
+        return;
+    }
+
+    container.innerHTML = "";
+
+    saved.forEach(item => {
+
+        const div = document.createElement("div");
+
+        div.className = "expense-row";
+
+        div.innerHTML = `
+            <input value="${item.name || ""}"
+                   oninput="saveExpensesLocal()">
+
+            <input type="number"
+                   value="${item.amount || ""}"
+                   placeholder="₱ Amount"
+                   oninput="saveExpensesLocal(); calculateExpenses();">
+
+            <button class="remove-btn"
+                    onclick="removeExpense(this)">
+                ✖
+            </button>
+        `;
+
+        container.appendChild(div);
+
+    });
+
+    calculateExpenses();
+}
+
+
+
+window.addEventListener("load",()=>{
+
+    const today = new Date();
+
+    const firstDay =
+        new Date(
+            today.getFullYear(),
+            today.getMonth(),
+            1
+        );
+
+    document.getElementById("fromDate").value =
+        firstDay.toISOString().split("T")[0];
+
+    document.getElementById("toDate").value =
+        today.toISOString().split("T")[0];
+
+});
+function saveExpensesLocal(){
+
+    const data = [];
+
+    document
+    .querySelectorAll(".expense-row")
+    .forEach(row => {
+
+        const inputs =
+            row.querySelectorAll("input");
+
+        data.push({
+            name: inputs[0].value,
+            amount: inputs[1].value
+        });
+
+    });
+
+    localStorage.setItem(
+        "expenses",
+        JSON.stringify(data)
+    );
+
+    calculateExpenses();
+}
+function peso(n){
+    return "₱" + Number(n).toLocaleString();
+}
+
+async function loadFinance(){
+
+    const from =
+    document.getElementById("fromDate").value;
+
+    const to =
+    document.getElementById("toDate").value;
+
+    if(!from || !to){
+        alert("Select dates");
+        return;
+    }
+
+    showLoading();
+
+    try{
+
+        const res =
+        await fetch(
+            API +
+            "?action=finance" +
+            "&from=" + from +
+            "&to=" + to
+        );
+
+        const data =
+        await res.json();
+
+        window.bookedRevenue =
+            Number(data.bookedRevenue) || 0;
+
+        document.getElementById("revenue").innerHTML =
+            peso(window.bookedRevenue);
+
+        calculateExpenses();
+
+    }catch(err){
+
+        console.error(err);
+        alert("Failed to load finance data.");
+
+    }finally{
+
+        hideLoading();
+
+    }
+}
+
+function addExpense(){
+
+    const div = document.createElement("div");
+
+    div.className = "expense-row";
+
+    div.innerHTML = `
+        <input placeholder="Expense Name"
+               oninput="saveExpensesLocal()">
+
+        <input type="number"
+               placeholder="₱ Amount"
+               oninput="saveExpensesLocal(); calculateExpenses();">
+
+        <button class="remove-btn"
+                onclick="removeExpense(this)">
+            ✖
+        </button>
+    `;
+
+    document.getElementById("expenseList").appendChild(div);
+
+    // Automatically save the new row
+    saveExpensesLocal();
+
+    // Focus on the new expense name
+    div.querySelector("input").focus();
+}
+function removeExpense(btn){
+
+    if(!confirm("Remove this expense?")) return;
+
+    btn.closest(".expense-row").remove();
+
+    saveExpensesLocal();
+    calculateExpenses();
+}
+
+function calculateExpenses(){
+
+    let total = 0;
+
+    document
+    .querySelectorAll(".expense-row input[type='number']")
+    .forEach(input => {
+
+        total += Number(input.value) || 0;
+
+    });
+
+    document.getElementById("expenses").innerHTML =
+        peso(total);
+
+    const revenueText =
+        document.getElementById("revenue")
+        .textContent
+        .replace(/[₱,]/g,'');
+
+    const revenue =
+        Number(revenueText) || 0;
+
+    document.getElementById("netIncome").innerHTML =
+        peso(revenue - total);
+}
+
+
+function saveExpenses(){
+
+    const rows =
+    document.querySelectorAll(".expense-row");
+
+    rows.forEach(async row=>{
+
+        const inputs =
+        row.querySelectorAll("input");
+
+        const category =
+        inputs[0].value;
+
+        const amount =
+        inputs[1].value;
+
+        if(!amount) return;
+
+        await fetch(API,{
+            method:"POST",
+            body:JSON.stringify({
+                action:"expense",
+                date:new Date()
+                    .toISOString()
+                    .split("T")[0],
+                category,
+                amount
+            })
+        });
+
+    });
+
+    alert("Expenses Saved");
+}
+
+function downloadExcel(){
+
+    const revenue = Number(
+        document.getElementById("revenue")
+        .textContent.replace(/[₱,]/g,'')
+    );
+
+    const expenses = Number(
+        document.getElementById("expenses")
+        .textContent.replace(/[₱,]/g,'')
+    );
+
+    const netIncome = Number(
+        document.getElementById("netIncome")
+        .textContent.replace(/[₱,]/g,'')
+    );
+
+    const data = [
+        ["PACIFIC PICKLEBALL HUB FINANCIAL REPORT",""],
+        ["",""],
+        ["Revenue", revenue],
+        ["Total Expenses", expenses],
+        ["Net Income", netIncome],
+        ["",""],
+        ["Expense Name","Amount"]
+    ];
+
+    document
+    .querySelectorAll("#expenseList .expense-row")
+    .forEach(row => {
+
+        const inputs = row.querySelectorAll("input");
+
+        data.push([
+            inputs[0]?.value || "",
+            Number(inputs[1]?.value || 0)
+        ]);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(data);
+
+    ws["!cols"] = [
+        {wch:35},
+        {wch:20}
+    ];
+
+    const borderStyle = {
+        top:{style:"thin"},
+        bottom:{style:"thin"},
+        left:{style:"thin"},
+        right:{style:"thin"}
+    };
+
+    const range = XLSX.utils.decode_range(ws["!ref"]);
+
+    for(let R=0; R<=range.e.r; R++){
+        for(let C=0; C<=range.e.c; C++){
+
+            const cell =
+                XLSX.utils.encode_cell({r:R,c:C});
+
+            if(!ws[cell]) continue;
+
+            ws[cell].s = {
+                border:borderStyle
+            };
+        }
+    }
+
+    ws["A1"].s = {
+        font:{
+            bold:true,
+            sz:16,
+            color:{rgb:"FFFFFF"}
+        },
+        fill:{
+            fgColor:{rgb:"0B69D1"}
+        },
+        alignment:{
+            horizontal:"center"
+        },
+        border:borderStyle
+    };
+
+    ws["A7"].s = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"D9EAFD"}},
+        border:borderStyle
+    };
+
+    ws["B7"].s = {
+        font:{bold:true},
+        fill:{fgColor:{rgb:"D9EAFD"}},
+        border:borderStyle
+    };
+
+    ws["!merges"] = [
+        {s:{r:0,c:0}, e:{r:0,c:1}}
+    ];
+
+    const wb = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+        wb,
+        ws,
+        "Finance Report"
+    );
+
+    XLSX.writeFile(
+        wb,
+        "Pacific_Pickleball_Financial_Report.xlsx"
+    );
+}
+window.addEventListener("beforeunload", saveExpensesLocal);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Admin Dashboard - Pacific Pickleball Hub</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+  box-sizing:border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background:
+    radial-gradient(circle at top, rgba(255,193,7,0.15), transparent 35%),
+    linear-gradient(135deg,#02152f 0%, #063a7a 45%, #0b69d1 100%);
+  min-height: 100vh;
+  color: white;
+  padding: 30px 20px;
+  overflow-x:hidden;
+}
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+.dashboard-wrapper{
+  max-width:1200px;
+  margin:auto;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 30px;
+  padding: 35px 30px;
+  margin-bottom: 28px;
+
+  background:
+    linear-gradient(145deg,
+      rgba(0,18,50,0.92),
+      rgba(0,73,157,0.88)
+    );
+
+  border:1px solid rgba(255,255,255,0.08);
+
+  box-shadow:
+    0 10px 40px rgba(0,0,0,0.35),
+    inset 0 0 0 1px rgba(255,255,255,0.03);
+}
+
+.hero::before{
+  content:"";
+  position:absolute;
+  width:300px;
+  height:300px;
+  border-radius:50%;
+  background:rgba(255,193,7,0.12);
+  top:-120px;
+  right:-80px;
+}
+
+.hero::after{
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  border-radius:50%;
+  background:rgba(56,189,248,0.1);
+  bottom:-70px;
+  left:-60px;
+}
+
+.hero-content{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:25px;
+  flex-wrap:wrap;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:20px;
+}
+
+.logo{
+  width:95px;
+  height:95px;
+  border-radius:50%;
+  object-fit:cover;
+  border:4px solid #fbbf24;
+
+  box-shadow:
+    0 0 25px rgba(251,191,36,0.45),
+    0 0 60px rgba(56,189,248,0.25);
+}
+
+.hero h1 {
+  margin:0;
+  font-size: clamp(28px, 5vw, 44px);
+  font-weight:800;
+  line-height:1;
+  letter-spacing:1px;
+}
+
+.hero p{
+  margin-top:10px;
+  opacity:0.85;
+  font-size:14px;
+}
+
+.refresh {
+  background: linear-gradient(135deg,#fbbf24,#f59e0b);
+  color:#001b44;
+  border:none;
+  padding:14px 22px;
+  border-radius:18px;
+  cursor:pointer;
+  font-weight:700;
+  font-size:15px;
+
+  box-shadow:
+    0 10px 25px rgba(251,191,36,0.25);
+
+  transition:0.25s;
+}
+
+.refresh:hover{
+  transform:translateY(-3px) scale(1.03);
+  box-shadow:
+    0 18px 30px rgba(251,191,36,0.4);
+}
+
+#container {
+  display:flex;
+  flex-direction:column;
+  gap:18px;
+}
+
+.card {
+  position:relative;
+  overflow:hidden;
+
+  background:
+    linear-gradient(145deg,
+      rgba(255,255,255,0.08),
+      rgba(255,255,255,0.03)
+    );
+
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:24px;
+  padding:22px;
+
+  backdrop-filter: blur(14px);
+
+  transition:0.25s;
+
+  box-shadow:
+    0 10px 30px rgba(0,0,0,0.18);
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:5px;
+  background:linear-gradient(90deg,#38bdf8,#fbbf24);
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(56,189,248,0.4);
+
+  box-shadow:
+    0 20px 35px rgba(0,0,0,0.3);
+}
+
+.row {
+  display:grid;
+  grid-template-columns: 1.3fr 150px 120px 180px 220px;
+  gap:18px;
+  align-items:center;
+}
+
+.player-name{
+  font-size:20px;
+  font-weight:700;
+  color:white;
+}
+
+.small {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-top:5px;
+  display:block;
+}
+
+.status {
+  padding:10px 16px;
+  border-radius:999px;
+  width:fit-content;
+  font-weight:700;
+  font-size:13px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+  text-align:center;
+}
+
+.pending {
+  background:rgba(251,191,36,0.15);
+  color:#fbbf24;
+  border:1px solid rgba(251,191,36,0.35);
+}
+
+.booked {
+  background:rgba(74,222,128,0.15);
+  color:#4ade80;
+  border:1px solid rgba(74,222,128,0.35);
+}
+
+.rejected {
+  background:rgba(248,113,113,0.15);
+  color:#f87171;
+  border:1px solid rgba(248,113,113,0.35);
+}
+
+.price-box{
+  font-size:24px;
+  font-weight:800;
+  color:#fbbf24;
+}
+
+.id-box{
+  font-size:14px;
+}
+
+.payment-img{
+  width:72px;
+  height:72px;
+  object-fit:cover;
+  border-radius:16px;
+  cursor:pointer;
+  margin-top:8px;
+
+  border:3px solid rgba(56,189,248,0.7);
+
+  transition:0.25s;
+
+  box-shadow:
+    0 10px 20px rgba(0,0,0,0.25);
+}
+
+.payment-img:hover{
+  transform:scale(1.08);
+}
+
+.action-buttons{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+button {
+  padding: 12px 16px;
+  border: none;
+  border-radius: 14px;
+  cursor: pointer;
+  font-weight: 700;
+  transition: 0.2s;
+  font-family:'Poppins',sans-serif;
+}
+
+.approve {
+  background: linear-gradient(135deg,#22c55e,#16a34a);
+  color: white;
+
+  box-shadow:
+    0 10px 20px rgba(34,197,94,0.25);
+}
+
+.reject {
+  background: linear-gradient(135deg,#ef4444,#dc2626);
+  color: white;
+
+  box-shadow:
+    0 10px 20px rgba(239,68,68,0.25);
+}
+.resched{
+    background:linear-gradient(135deg,#3b82f6,#2563eb);
+    color:white;
+
+    box-shadow:0 10px 20px rgba(59,130,246,.25);
+}
+.remove{
+  background:linear-gradient(135deg,#64748b,#475569);
+  color:white;
+
+  box-shadow:
+    0 10px 20px rgba(100,116,139,.25);
+}
+button:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.loading {
+  text-align: center;
+  opacity: 0.75;
+  margin-top: 25px;
+  font-size:15px;
+}
+
+#imgModal{
+  backdrop-filter:blur(10px);
+}
+
+#modalImg{
+  border-radius:20px;
+  border:4px solid white;
+
+  box-shadow:
+    0 0 40px rgba(0,0,0,0.45);
+}
+
+.empty{
+  text-align:center;
+  padding:40px;
+  background:rgba(255,255,255,0.05);
+  border-radius:20px;
+  border:1px solid rgba(255,255,255,0.08);
+}
+
+@media (max-width: 950px) {
+
+  .row {
+    grid-template-columns:1fr;
+    gap:16px;
+  }
+
+  .action-buttons{
+    width:100%;
+  }
+
+  .action-buttons button{
+    flex:1;
+  }
+
+  .hero-content{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+}
+.floating-schedule-btn{
+    position:fixed;
+    bottom:25px;
+    right:25px;
+    z-index:9999;
+
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#001b44;
+    text-decoration:none;
+
+    padding:16px 22px;
+    border-radius:50px;
+
+    font-weight:700;
+    font-size:15px;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.3);
+
+    transition:.25s;
+}
+
+.floating-schedule-btn:hover{
+    transform:translateY(-4px);
+}
+
+
+.floating-btn:hover{
+    transform:translateY(-3px);
+}
+
+#scheduleModal{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.85);
+    justify-content:center;
+    align-items:center;
+    z-index:999999;
+}
+
+.schedule-window{
+    width:95%;
+    height:95%;
+    background:white;
+    border-radius:20px;
+    overflow:hidden;
+    position:relative;
+}
+
+.schedule-window iframe{
+    width:100%;
+    height:100%;
+    border:none;
+}
+
+.closeSchedule{
+    position:absolute;
+    top:15px;
+    right:15px;
+    width:45px;
+    height:45px;
+    border:none;
+    border-radius:50%;
+    background:red;
+    color:white;
+    font-size:22px;
+    cursor:pointer;
+    z-index:10;
+}
+/* 🟢 FINANCE - TOP */
+.floating-finance-btn{
+    position:fixed;
+    right:25px;
+    bottom:155px;
+
+    background:linear-gradient(135deg,#22c55e,#16a34a);
+    color:white;
+    text-decoration:none;
+
+    border-radius:50px;
+    padding:16px 22px;
+
+    font-weight:700;
+    z-index:99999;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.35);
+}
+
+
+/* 🔵 CALENDAR - MIDDLE */
+.floating-calendar-btn{
+    position:fixed;
+    right:25px;
+    bottom:90px;
+
+    background:linear-gradient(135deg,#38bdf8,#0b69d1);
+    color:white;
+    text-decoration:none;
+
+    border-radius:50px;
+    padding:16px 22px;
+
+    font-weight:700;
+    z-index:99999;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.35);
+}
+
+.trash-btn{
+    position:fixed;
+    left:25px;
+    bottom:25px;
+
+    background:linear-gradient(135deg,#ef4444,#dc2626);
+    color:white;
+
+    border:none;
+    border-radius:50px;
+
+    padding:16px 22px;
+
+    font-weight:700;
+    cursor:pointer;
+    z-index:99999;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.35);
+}
+/* 🟡 SCHEDULE POSTER - BOTTOM */
+.floating-btn{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#001b44;
+
+    border:none;
+    border-radius:50px;
+
+    padding:16px 22px;
+
+    font-weight:700;
+    cursor:pointer;
+    z-index:99999;
+
+    box-shadow:0 10px 25px rgba(0,0,0,.35);
+}
+</style>
+</head>
+
+<body>
+<a href="finance.html" class="floating-finance-btn">
+    Finance
+</a>
+<a href="calendar.html" class="floating-calendar-btn">
+    Calendar
+</a>
+<a href="pic.html" class="floating-btn">
+    Schedule Poster
+</a>
+
+<div class="dashboard-wrapper">
+
+  <div class="hero">
+    <div class="hero-content">
+
+      <div class="brand">
+        <img src="LOGO.jpg" class="logo">
+
+        <div>
+          <h1>🏓 Admin Dashboard</h1>
+          <p>Pacific Pickleball Hub Reservation Management System</p>
+        </div>
+      </div>
+
+      <button class="refresh" onclick="loadData()">
+        🔄 Refresh Data
+      </button>
+
+    </div>
+  </div>
+
+  <div id="container"></div>
+
+  <div id="loading" class="loading">
+    Loading reservations...
+  </div>
+
+</div>
+
+<div id="imgModal" style="
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.9);
+justify-content:center;
+align-items:center;
+z-index:99999;
+">
+
+<img id="modalImg"
+style="
+max-width:90%;
+max-height:90%;
+border-radius:12px;
+">
+<a href="schedule.html" class="floating-schedule-btn">
+    📅 Schedule
+</a>
+
+
+<button class="trash-btn" onclick="openTrash()">
+  🗑 Trash
+</button>
+</div>
+<div id="trashModal" style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.85);
+z-index:999999;
+overflow:auto;
+padding:30px;
+">
+
+<div style="
+max-width:1000px;
+margin:auto;
+background:white;
+color:black;
+padding:20px;
+border-radius:20px;
+">
+
+<h2>🗑 Removed Reservations</h2>
+
+<div id="trashContainer"></div>
+
+<br>
+
+<button onclick="closeTrash()">
+Close
+</button>
+
+
+
+</div>
+
+</div>
+
+</div>
+<script>
+
+const API = "https://script.google.com/macros/s/AKfycbwdkHXF56N3cSQ7fDdqe72QfGU24VZLVEYAblpT7DsxjtfKpWCJg9xEk9mJomEA8zPx/exec";
+
+let reservations = [];
+let isLoading = false;
+let knownIds = new Set();
+/* =========================
+LOAD DATA
+========================= */
+async function loadData() {
+
+  if (isLoading) return; // prevent overlapping requests
+  isLoading = true;
+
+  document.getElementById("loading").style.display = "block";
+
+  try {
+
+    const res = await fetch(
+      API + "?t=" + Date.now(),
+      { cache: "no-store" }
+    );
+
+    const data = await res.json();
+
+    // detect new reservations (FIXED VERSION)
+let newCount = 0;
+
+data.forEach(r => {
+  if (!knownIds.has(r.id)) {
+    knownIds.add(r.id);
+    newCount++;
+  }
+});
+
+if (knownIds.size > 0 && newCount > 0) {
+  sendTelegram(`🏓 New Reservation Received: ${newCount}`);
+}
+
+    reservations = data;
+
+    render();
+
+  } catch (err) {
+    console.error(err);
+  }
+
+  document.getElementById("loading").style.display = "none";
+  isLoading = false;
+}
+
+function sendTelegram(message) {
+  const token = "PUT_NEW_TOKEN_HERE";
+  const chatId = "8554077970";
+
+  const url = "https://api.telegram.org/bot" + token + "/sendMessage";
+
+  const payload = {
+    chat_id: chatId,
+    text: message,
+    parse_mode: "HTML"
+  };
+
+  const options = {
+    method: "post",
+    contentType: "application/json",
+    payload: JSON.stringify(payload),
+    muteHttpExceptions: true
+  };
+
+  const res = UrlFetchApp.fetch(url, options);
+
+  Logger.log("TELEGRAM RESPONSE:");
+  Logger.log(res.getContentText());
+}
+/* =========================
+RENDER UI
+========================= */
+// function getDriveImageUrl(url){
+
+//   if(!url) return "";
+
+//   const match = url.match(/id=([^&]+)/);
+
+//   if(match){
+//     return "https://drive.google.com/thumbnail?id=" 
+//            + match[1] 
+//            + "&sz=w1000";
+//   }
+
+//   return url;
+// }
+function getDriveImageUrl(url){
+
+  if(!url) return "";
+
+  url = String(url).trim();
+
+  let id = "";
+
+  let match = url.match(/[?&]id=([^&]+)/);
+
+  if(match){
+    id = match[1];
+  }
+
+
+  match = url.match(/\/file\/d\/([^\/]+)/);
+
+  if(match){
+    id = match[1];
+  }
+
+
+  if(id){
+
+    return "https://drive.google.com/thumbnail?id=" 
+           + id 
+           + "&sz=w1000";
+
+  }
+
+
+  return url;
+
+}
+function render() {
+
+  const container = document.getElementById("container");
+  container.innerHTML = "";
+
+  if (!reservations.length) {
+    container.innerHTML = `
+      <div class="empty">
+        <h2>No reservations found.</h2>
+      </div>
+    `;
+    return;
+  }
+
+[...reservations]
+.filter(r => r.status !== "deleted")
+.reverse()
+.forEach(r => {
+
+    const card = document.createElement("div");
+    card.className = "card";
+
+    card.innerHTML = `
+      <div class="row">
+
+        <div>
+          <div class="player-name">
+            ${r.name || "No Name"}
+          </div>
+
+          <span class="small">
+            📅 ${r.date}
+            &nbsp;&nbsp;•&nbsp;&nbsp;
+            🏟 ${r.court}
+            &nbsp;&nbsp;•&nbsp;&nbsp;
+            ⏰ ${r.slot}
+          </span>
+        </div>
+
+        <div>
+          <div class="status ${r.status}">
+            ${r.status}
+          </div>
+        </div>
+
+        <div class="price-box">
+          ₱${r.price || 0}
+        </div>
+
+        <div class="id-box">
+          <b>ID:</b> ${r.id || ""}<br>
+
+          ${
+            r.paymentProof
+            ? `
+<img
+src="${getDriveImageUrl(r.paymentProof)}"
+class="payment-img"
+onclick="viewImage('${getDriveImageUrl(r.paymentProof)}')"
+>
+
+              <div style="margin-top:8px;">
+                <a href="#"
+                   onclick="viewImage(\`${getDriveImageUrl(r.paymentProof)}\`);return false;"
+                   style="
+                     color:#38bdf8;
+                     font-weight:700;
+                     text-decoration:none;
+                   ">
+                   View Proof
+                </a>
+              </div>
+            `
+            : `
+              <span class="small">
+                No proof uploaded
+              </span>
+            `
+          }
+        </div>
+<div class="action-buttons">
+
+  <button
+    class="approve"
+    onclick="updateStatus('${r.id}','booked')">
+    ✅ Approve
+  </button>
+
+  <button
+    class="reject"
+    onclick="updateStatus('${r.id}','rejected')">
+    ❌ Reject
+  </button>
+
+  <button
+    class="resched"
+    onclick="openReschedule('${r.id}')">
+    🔄 Reschedule
+  </button>
+
+  <button
+    class="remove"
+    onclick="removeReservation('${r.id}')">
+    🗑 Remove
+  </button>
+
+</div>
+
+      </div>
+    `;
+
+    container.appendChild(card);
+
+  });
+
+}
+
+function viewImage(url){
+
+  const modal = document.getElementById("imgModal");
+  const img = document.getElementById("modalImg");
+
+  img.src = url;
+
+  modal.style.display = "flex";
+
+}
+
+
+
+// document.getElementById("openSchedule").onclick = function(){
+//     document.getElementById("scheduleModal").style.display="flex";
+// };
+
+// function closeSchedule(){
+//     document.getElementById("scheduleModal").style.display="none";
+// }
+// function viewImage(url) {
+//   document.getElementById("modalImg").src = url;
+//   document.getElementById("imgModal").style.display = "flex";
+//   // console.log("OPENING IMAGE:", url);
+
+//   // const img = document.getElementById("modalImg");
+
+//   // img.onload = () => {
+//   //   console.log("IMAGE LOADED SUCCESSFULLY");
+//   // };
+
+//   img.onerror = () => {
+//     console.log("FAILED TO LOAD IMAGE");
+//     alert("Image failed to load. Check Drive sharing.");
+//   };
+
+//   img.src = url;
+//   document.getElementById("imgModal").style.display = "flex";
+// }
+// document.getElementById("imgModal").onclick = () => {
+//   document.getElementById("imgModal").style.display = "none";
+// };
+
+/* =========================
+UPDATE STATUS (APPROVE / REJECT)
+========================= */
+async function updateStatus(id, status) {
+
+  // ONLY confirm when rejecting
+  if (status === "rejected") {
+    if (!confirm("Are you sure you want to reject this reservation?")) {
+      return;
+    }
+  }
+
+  try {
+    await fetch(API, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "update",
+        id: id,
+        status: status
+      })
+    });
+
+    await loadData();
+
+  } catch (err) {
+    console.error(err);
+    alert("Update failed");
+  }
+}
+
+
+
+
+
+// CLOSE IMAGE WHEN CLICKING OUTSIDE
+document.getElementById("imgModal").onclick = function(e){
+
+  // only close if clicking the dark background
+  if(e.target.id === "imgModal"){
+
+    this.style.display = "none";
+
+    document.getElementById("modalImg").src = "";
+
+  }
+
+};
+
+
+async function adminBooking(
+    date,
+    court,
+    slot,
+    price
+){
+
+try{
+
+const res = await fetch(API,{
+
+method:"POST",
+
+body:JSON.stringify({
+
+action:"adminBooking",
+
+date:date,
+court:court,
+slot:slot,
+price:price
+
+})
+
+});
+
+
+const result =
+await res.json();
+
+
+if(result.success){
+
+alert("Admin booking saved.");
+
+await loadData();
+
+}else{
+
+alert(
+result.message ||
+"Booking failed."
+);
+
+}
+
+
+}catch(err){
+
+console.log(err);
+
+alert("Booking failed.");
+
+}
+
+}
+
+
+async function openReschedule(id){
+
+    const confirmReschedule = confirm(
+`Reschedule this reservation?
+
+This will move the reservation back to Pending.`
+    );
+
+    if(!confirmReschedule) return;
+
+    try{
+
+        const res = await fetch(API,{
+            method:"POST",
+            body:JSON.stringify({
+                action:"update",
+                id:id,
+                status:"pending"
+            })
+        });
+
+        const result = await res.json();
+
+        if(result.success){
+
+            alert("Reservation has been moved back to Pending.");
+
+            await loadData();
+
+        }else{
+
+            alert(result.message || "Reschedule failed.");
+
+        }
+
+    }catch(err){
+
+        console.error(err);
+        alert("Reschedule failed.");
+
+    }
+
+}
+
+async function removeReservation(id){
+
+  const reservation =
+    reservations.find(r => String(r.id) === String(id));
+
+  if(!reservation) return;
+
+  const confirmDelete = confirm(
+`Are you sure you want to permanently remove this reservation?
+
+Name: ${reservation.name}
+Date: ${reservation.date}
+Court: ${reservation.court}
+Time: ${reservation.slot}
+
+This action cannot be undone.`
+  );
+
+  if(!confirmDelete) return;
+
+  try{
+
+const res = await fetch(API,{
+  method:"POST",
+  body:JSON.stringify({
+    action:"update",
+    id:id,
+    status:"deleted"
+  })
+});
+
+const result = await res.json();
+
+if(result.success){
+  alert("Reservation removed successfully.");
+  await loadData();
+}else{
+  alert(result.message || "Delete failed.");
+}
+
+  }catch(err){
+
+    console.error(err);
+    alert("Failed to remove reservation.");
+
+  }
+}
+
+
+
+function openTrash(){
+
+  const trashReservations =
+    reservations.filter(r => r.status === "deleted");
+
+  const container =
+    document.getElementById("trashContainer");
+
+  if(!trashReservations.length){
+
+    container.innerHTML = `
+      <p>No deleted reservations.</p>
+    `;
+
+  }else{
+
+    container.innerHTML =
+      trashReservations.reverse().map(r=>`
+
+      <div style="
+        border:1px solid #ddd;
+        padding:15px;
+        margin-bottom:12px;
+        border-radius:12px;
+      ">
+
+        <b>${r.name}</b><br>
+        ${r.date}<br>
+        ${r.court}<br>
+        ${r.slot}
+
+        <br><br>
+
+        <button onclick="restoreReservation('${r.id}')">
+          ♻ Restore
+        </button>
+
+        <button
+          style="background:red;color:white;"
+          onclick="permanentDelete('${r.id}')">
+          ❌ Delete Forever
+        </button>
+
+      </div>
+
+    `).join("");
+
+  }
+
+  document.getElementById("trashModal").style.display="block";
+}
+
+function closeTrash(){
+  document.getElementById("trashModal").style.display="none";
+}
+
+
+async function restoreReservation(id){
+
+  await fetch(API,{
+    method:"POST",
+    body:JSON.stringify({
+      action:"update",
+      id:id,
+      status:"pending"
+    })
+  });
+
+  await loadData();
+  openTrash();
+}
+async function permanentDelete(id){
+
+  if(!confirm("Delete permanently?")) return;
+
+  await fetch(API,{
+    method:"POST",
+    body:JSON.stringify({
+      action:"delete",
+      id:id
+    })
+  });
+
+  await loadData();
+  openTrash();
+}
+/* ========================= 
+AUTO REFRESH
+========================= */
+setInterval(() => {
+
+  const modalOpen =
+    document.getElementById("imgModal").style.display === "flex";
+
+  if (!modalOpen) {
+    loadData();
+  }
+
+}, 15000);
+
+</script>
+
+</body>
+</html>
